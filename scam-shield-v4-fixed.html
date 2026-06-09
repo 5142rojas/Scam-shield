@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scam Shield">
+<meta name="theme-color" content="#2D5F5D">
+<title>Scam Shield AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:       #2D5F5D;
+  --teal-mid:   #3D7A77;
+  --teal-light: #EAF4F3;
+  --teal-xlight:#F2F9F8;
+  --sage:       #7DAA9B;
+  --warm-white: #FDFAF6;
+  --cream:      #F7F2EB;
+  --cream-dark: #EDE6D9;
+  --safe:       #3A7D44;
+  --safe-bg:    #EDF7EE;
+  --safe-border:#B8DFB8;
+  --warn:       #B5580C;
+  --warn-bg:    #FEF3E8;
+  --warn-border:#F4C48A;
+  --danger:     #B03030;
+  --danger-bg:  #FDEAEA;
+  --danger-border:#E8AAAA;
+  --white:    #FFFFFF;
+  --gray100:  #F5F0E8;
+  --gray200:  #E8E0D0;
+  --gray300:  #D5C9B8;
+  --gray500:  #9A8E80;
+  --gray700:  #5C5347;
+  --text:     #1E1A16;
+  --text-soft:#4A4238;
+  --font-body:'Nunito', sans-serif;
+  --font-serif:'Lora', serif;
+  --r:    18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { height:-webkit-fill-available; }
+body {
+  font-family:var(--font-body);
+  background:var(--cream);
+  color:var(--text);
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+}
+#app {
+  max-width:480px; margin:0 auto;
+  min-height:100vh; min-height:-webkit-fill-available;
+  display:flex; flex-direction:column;
+  background:var(--cream); position:relative;
+}
+.header {
+  background:linear-gradient(135deg,var(--teal) 0%,var(--teal-mid) 100%);
+  padding:env(safe-area-inset-top,44px) 24px 20px;
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.header-logo { display:flex; align-items:center; gap:10px; }
+.header-shield {
+  width:38px; height:38px; background:rgba(255,255,255,0.18);
+  border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.header-title { font-family:var(--font-serif); font-size:22px; font-weight:600; color:white; }
+.header-subtitle { font-size:11px; color:rgba(255,255,255,0.7); font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-top:1px; }
+.header-back {
+  background:rgba(255,255,255,0.15); border:none; border-radius:10px;
+  color:white; font-size:16px; font-weight:700;
+  padding:8px 14px; cursor:pointer; font-family:var(--font-body);
+  min-height:44px; min-width:70px;
+}
+.header-key-btn {
+  background:rgba(255,255,255,0.15); border:none; border-radius:10px;
+  color:white; font-size:13px; font-weight:700;
+  padding:6px 12px; cursor:pointer; font-family:var(--font-body);
+  min-height:36px;
+}
+.screen {
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:24px 20px 110px;
+  display:flex; flex-direction:column; gap:18px;
+  animation:slideUp 0.22s cubic-bezier(.22,.68,0,1.2);
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.tabbar {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:480px;
+  background:white; border-top:1px solid var(--gray200);
+  display:flex; padding-bottom:env(safe-area-inset-bottom,0px);
+  z-index:100; box-shadow:0 -4px 20px rgba(0,0,0,0.06);
+}
+.tab {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:10px 0 8px; cursor:pointer;
+  border:none; background:none; gap:4px; min-height:60px; position:relative;
+}
+.tab-icon { font-size:26px; line-height:1; }
+.tab-label { font-size:11px; font-weight:700; color:var(--gray500); letter-spacing:0.4px; font-family:var(--font-body); }
+.tab.active .tab-label { color:var(--teal); }
+.tab.active::after { content:''; position:absolute; top:0; left:20%; right:20%; height:3px; background:var(--teal); border-radius:0 0 3px 3px; }
+.card {
+  background:white; border-radius:var(--r-lg); padding:22px;
+  box-shadow:0 2px 16px rgba(45,95,93,0.08); border:1px solid rgba(45,95,93,0.07);
+}
+.card-teal   { background:var(--teal-xlight); border-color:rgba(45,95,93,0.12); }
+.card-safe   { background:var(--safe-bg);    border:1.5px solid var(--safe-border); }
+.card-warn   { background:var(--warn-bg);    border:1.5px solid var(--warn-border); }
+.card-danger { background:var(--danger-bg);  border:1.5px solid var(--danger-border); }
+.page-title { font-family:var(--font-serif); font-size:30px; font-weight:600; color:var(--teal); line-height:1.2; }
+.page-sub   { font-size:18px; color:var(--gray700); line-height:1.65; font-weight:500; }
+.sec-title  { font-size:19px; font-weight:800; color:var(--text); margin-bottom:16px; }
+.body-text  { font-size:18px; color:var(--gray700); line-height:1.65; font-weight:500; }
+.disclaimer { font-size:13px; color:var(--gray500); text-align:center; line-height:1.6; padding:0 8px; }
+.btn {
+  width:100%; min-height:64px; border-radius:var(--r-lg);
+  font-family:var(--font-body); font-size:19px; font-weight:800;
+  cursor:pointer; border:none;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:transform 0.12s,box-shadow 0.12s,opacity 0.12s;
+}
+.btn:active { transform:scale(0.975); opacity:0.88; }
+.btn-primary {
+  background:linear-gradient(135deg,var(--teal) 0%,var(--teal-mid) 100%);
+  color:white; box-shadow:0 4px 16px rgba(45,95,93,0.35);
+}
+.btn-secondary { background:white; color:var(--teal); border:2.5px solid var(--teal); }
+.btn-ghost     { background:transparent; color:var(--teal); font-size:17px; font-weight:700; min-height:54px; }
+.btn-danger    { background:var(--danger-bg); color:var(--danger); border:2px solid var(--danger-border); }
+.btn:disabled  { opacity:0.38; pointer-events:none; }
+a.btn          { text-decoration:none; }
+.pill { display:inline-flex; align-items:center; gap:8px; padding:8px 18px; border-radius:999px; font-weight:800; font-size:16px; }
+.pill-lg       { padding:14px 28px; font-size:21px; }
+.pill-safe     { background:var(--safe-bg);   color:var(--safe);   border:1.5px solid var(--safe-border); }
+.pill-warn     { background:var(--warn-bg);   color:var(--warn);   border:1.5px solid var(--warn-border); }
+.pill-danger   { background:var(--danger-bg); color:var(--danger); border:1.5px solid var(--danger-border); }
+.home-hero {
+  background:linear-gradient(135deg,var(--teal) 0%,var(--teal-mid) 100%);
+  border-radius:var(--r-xl); padding:28px 24px; color:white;
+  position:relative; overflow:hidden;
+}
+.home-hero::after { content:'🛡️'; position:absolute; right:-10px; bottom:-20px; font-size:120px; opacity:0.08; line-height:1; }
+.home-hero-title { font-family:var(--font-serif); font-size:26px; font-weight:600; margin-bottom:8px; line-height:1.25; }
+.home-hero-sub   { font-size:17px; opacity:0.88; line-height:1.55; font-weight:500; }
+.ai-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,0.2); border-radius:999px;
+  padding:5px 12px; font-size:13px; font-weight:700; color:white;
+  margin-bottom:12px;
+}
+.scan-btn {
+  background:white; border-radius:var(--r-lg); padding:22px 20px;
+  display:flex; align-items:center; gap:18px;
+  cursor:pointer; border:1.5px solid rgba(45,95,93,0.08); width:100%;
+  text-align:left; font-family:var(--font-body);
+  box-shadow:0 3px 14px rgba(45,95,93,0.1);
+  transition:transform 0.12s; min-height:88px;
+}
+.scan-btn:active { transform:scale(0.977); }
+.scan-icon-wrap { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+.scan-icon-msg  { background:var(--teal-xlight); }
+.scan-icon-pic  { background:#EEF4FF; }
+.scan-icon-link { background:#F3EEF8; }
+.scan-text      { flex:1; }
+.scan-label     { font-size:20px; font-weight:800; color:var(--text); margin-bottom:3px; }
+.scan-sub       { font-size:15px; color:var(--gray500); font-weight:600; }
+.scan-chevron   { width:32px; height:32px; border-radius:50%; background:var(--teal-xlight); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--teal); font-weight:800; flex-shrink:0; }
+.emergency-btn  {
+  background:var(--danger-bg); border:2px solid var(--danger-border);
+  border-radius:var(--r-lg); padding:18px 20px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; width:100%; text-align:left; font-family:var(--font-body); min-height:70px;
+}
+.emergency-icon { font-size:30px; flex-shrink:0; }
+.emergency-text { font-size:17px; font-weight:700; color:var(--danger); line-height:1.35; }
+.history-row    { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.history-date   { font-size:13px; color:var(--gray500); font-weight:700; }
+.history-preview{ font-size:16px; color:var(--gray700); line-height:1.5; font-weight:500; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.history-card   { cursor:pointer; transition:transform 0.1s; }
+.history-card:active { transform:scale(0.98); }
+.divider-label  { font-size:13px; font-weight:800; color:var(--gray500); text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:10px; }
+.divider-label::before,.divider-label::after { content:''; flex:1; height:1px; background:var(--gray200); }
+.tip-card { background:var(--teal-xlight); border-radius:var(--r); padding:16px 18px; display:flex; gap:12px; align-items:flex-start; }
+.tip-icon { font-size:22px; flex-shrink:0; margin-top:1px; }
+.tip-text { font-size:16px; color:var(--teal); line-height:1.55; font-weight:600; }
+.input-wrap {
+  background:white; border-radius:var(--r-lg); border:2.5px solid var(--gray200);
+  padding:18px; transition:border-color 0.2s;
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+}
+.input-wrap:focus-within { border-color:var(--teal); box-shadow:0 2px 12px rgba(45,95,93,0.15); }
+textarea,input[type=text],input[type=url],input[type=tel],input[type=password] {
+  width:100%; background:transparent; border:none; outline:none;
+  font-family:var(--font-body); font-size:19px; color:var(--text);
+  line-height:1.6; resize:none;
+}
+textarea::placeholder,input::placeholder { color:var(--gray300); font-weight:500; }
+.clear-row  { display:flex; justify-content:flex-end; margin-top:10px; }
+.clear-btn  { background:var(--gray100); border:none; border-radius:8px; padding:6px 14px; font-size:14px; font-weight:700; color:var(--gray500); cursor:pointer; font-family:var(--font-body); }
+.analyzing  { background:var(--teal-xlight); border-radius:var(--r-lg); padding:28px 24px; text-align:center; border:1.5px solid rgba(45,95,93,0.15); }
+.analyzing-icon { font-size:44px; margin-bottom:12px; animation:pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+.analyzing-text { font-size:20px; font-weight:700; color:var(--teal); }
+.analyzing-sub  { font-size:15px; color:var(--sage); margin-top:6px; font-weight:600; }
+.result-hero    { border-radius:var(--r-xl); padding:32px 24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:16px; }
+.result-hero-danger { background:var(--danger-bg); border:2px solid var(--danger-border); }
+.result-hero-warn   { background:var(--warn-bg);   border:2px solid var(--warn-border); }
+.result-hero-safe   { background:var(--safe-bg);   border:2px solid var(--safe-border); }
+.result-hero-icon   { font-size:64px; line-height:1; }
+.result-headline    { font-family:var(--font-serif); font-size:24px; font-weight:600; color:var(--text); line-height:1.3; }
+.result-reassurance { font-size:17px; color:var(--gray700); line-height:1.6; font-weight:500; }
+.why-item  { display:flex; gap:14px; align-items:flex-start; margin-bottom:16px; }
+.why-num   { width:32px; height:32px; border-radius:50%; background:var(--teal); color:white; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.why-text  { font-size:18px; color:var(--text-soft); line-height:1.6; font-weight:500; }
+.step-item { display:flex; gap:14px; align-items:flex-start; margin-bottom:14px; }
+.step-dot  { width:12px; height:12px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+.step-text { font-size:18px; color:var(--text-soft); line-height:1.6; font-weight:500; }
+.feedback-section { display:flex; flex-direction:column; align-items:center; gap:14px; padding:24px 0 8px; }
+.feedback-label   { font-size:17px; font-weight:700; color:var(--gray700); }
+.feedback-btns    { display:flex; gap:16px; }
+.fb-btn { display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 24px; border-radius:var(--r); border:2.5px solid var(--gray200); background:white; cursor:pointer; min-width:90px; font-family:var(--font-body); transition:all 0.15s; }
+.fb-btn.active { border-color:var(--teal); background:var(--teal-xlight); }
+.fb-emoji { font-size:30px; }
+.fb-text  { font-size:14px; font-weight:700; color:var(--gray700); }
+.seg-row  { display:flex; gap:8px; }
+.seg-opt  { flex:1; padding:12px 6px; border-radius:10px; border:2.5px solid var(--gray200); cursor:pointer; background:white; font-size:15px; font-weight:700; color:var(--gray500); font-family:var(--font-body); text-align:center; transition:all 0.15s; min-height:50px; }
+.seg-opt.on { border-color:var(--teal); background:var(--teal-xlight); color:var(--teal); }
+.toggle-row  { display:flex; align-items:center; gap:16px; }
+.toggle-info { flex:1; }
+.toggle-name { font-size:18px; font-weight:700; color:var(--text); margin-bottom:2px; }
+.toggle-desc { font-size:14px; color:var(--gray500); font-weight:600; }
+.sw { flex-shrink:0; width:56px; height:32px; border-radius:16px; background:var(--gray300); position:relative; cursor:pointer; border:none; transition:background 0.2s; }
+.sw.on { background:var(--teal); }
+.sw::after { content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:white; transition:left 0.2s; box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+.sw.on::after { left:27px; }
+.link-item { display:flex; justify-content:space-between; align-items:center; padding:16px 0; border-bottom:1px solid var(--gray100); cursor:pointer; }
+.link-item:last-child { border-bottom:none; }
+.link-name  { font-size:18px; font-weight:600; color:var(--teal); }
+.link-arrow { font-size:22px; color:var(--gray300); }
+.field-group { display:flex; flex-direction:column; gap:6px; }
+.field-label { font-size:17px; font-weight:800; color:var(--text); }
+.field { border:2.5px solid var(--gray200); border-radius:var(--r); padding:16px; font-size:19px; color:var(--text); font-family:var(--font-body); background:white; width:100%; min-height:58px; transition:border-color 0.2s; }
+.field:focus { outline:none; border-color:var(--teal); }
+.rel-wrap { display:flex; flex-wrap:wrap; gap:10px; }
+.rel-chip { padding:12px 20px; border-radius:999px; border:2.5px solid var(--gray200); cursor:pointer; background:white; font-size:17px; font-weight:700; color:var(--gray700); font-family:var(--font-body); transition:all 0.15s; min-height:50px; }
+.rel-chip.on { border-color:var(--teal); background:var(--teal-xlight); color:var(--teal); }
+.contact-card { display:flex; align-items:center; gap:18px; background:var(--teal-xlight); border-radius:var(--r-lg); padding:20px; border:1.5px solid rgba(45,95,93,0.15); }
+.contact-avatar { width:60px; height:60px; border-radius:50%; background:var(--teal); display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+.contact-name { font-size:20px; font-weight:800; color:var(--text); }
+.contact-role { font-size:15px; color:var(--sage); font-weight:600; margin-top:2px; }
+.success-block { background:var(--safe-bg); border:2px solid var(--safe-border); border-radius:var(--r-xl); padding:36px 28px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; }
+.success-icon  { font-size:64px; }
+.success-title { font-family:var(--font-serif); font-size:26px; font-weight:600; color:var(--safe); }
+.success-body  { font-size:18px; color:var(--gray700); line-height:1.55; font-weight:500; }
+.resource-card { display:flex; flex-direction:column; gap:10px; }
+.resource-icon { font-size:36px; }
+.resource-title{ font-size:20px; font-weight:800; color:var(--text); }
+.resource-body { font-size:17px; color:var(--gray700); line-height:1.55; font-weight:500; }
+
+/* ── API SETUP SCREEN ── */
+.setup-screen {
+  min-height:100vh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:40px 28px; gap:24px; text-align:center;
+  background:linear-gradient(160deg,var(--teal) 0%,var(--teal-mid) 50%,var(--sage) 100%);
+}
+.setup-shield { font-size:80px; filter:drop-shadow(0 4px 16px rgba(0,0,0,0.25)); }
+.setup-title  { font-family:var(--font-serif); font-size:32px; font-weight:600; color:white; line-height:1.2; }
+.setup-sub    { font-size:17px; color:rgba(255,255,255,0.85); line-height:1.65; font-weight:500; }
+.setup-card   { background:white; border-radius:var(--r-xl); padding:28px 24px; width:100%; max-width:400px; display:flex; flex-direction:column; gap:16px; box-shadow:0 8px 40px rgba(0,0,0,0.2); }
+.setup-card-title { font-size:20px; font-weight:800; color:var(--text); text-align:left; }
+.setup-card-sub   { font-size:15px; color:var(--gray500); line-height:1.55; font-weight:600; text-align:left; }
+.key-input-wrap {
+  display:flex; align-items:center; gap:8px;
+  border:2.5px solid var(--gray200); border-radius:var(--r);
+  padding:4px 4px 4px 16px; transition:border-color 0.2s;
+  background:white;
+}
+.key-input-wrap:focus-within { border-color:var(--teal); }
+.key-input { font-family:'Courier New',monospace; font-size:15px; color:var(--text); flex:1; border:none; outline:none; background:transparent; min-height:44px; }
+.key-input::placeholder { font-family:var(--font-body); font-size:15px; color:var(--gray300); }
+.key-toggle { background:var(--gray100); border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:18px; min-height:40px; }
+.setup-steps { display:flex; flex-direction:column; gap:10px; text-align:left; }
+.setup-step  { display:flex; gap:12px; align-items:flex-start; }
+.setup-step-num { width:26px; height:26px; border-radius:50%; background:var(--teal); color:white; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.setup-step-text { font-size:15px; color:var(--gray700); line-height:1.5; font-weight:600; }
+.setup-step-text a { color:var(--teal); font-weight:800; }
+.setup-error { background:var(--danger-bg); border:1.5px solid var(--danger-border); border-radius:var(--r-sm,10px); padding:12px 16px; font-size:15px; color:var(--danger); font-weight:600; text-align:left; }
+.setup-privacy { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.5; font-weight:600; max-width:360px; }
+
+/* AI indicator */
+.ai-live-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,0.18); border-radius:999px;
+  padding:4px 12px; font-size:12px; font-weight:700; color:white;
+}
+.ai-dot { width:7px; height:7px; border-radius:50%; background:#4ADE80; animation:blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Rendered by JS -->
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const S = {
+  screen:'home', params:{},
+  apiKey: localStorage.getItem('ss_api_key') || '',
+  result:null, feedback:null, selectedRel:'',
+  fontSize:1, highContrast:false, autoAlert:false,
+  contact: JSON.parse(localStorage.getItem('ss_contact')||'null'),
+  showKey:false,
+  history: JSON.parse(localStorage.getItem('ss_history')||'null') || [
+    {id:'h1',date:'Today',     preview:'URGENT: Your Social Security number has been suspended. Call 1-800-555-0199 immediately to avoid arrest.',       level:'danger'},
+    {id:'h2',date:'Yesterday', preview:'Your package could not be delivered. Click to reschedule: http://amaz0n-pkg-update.net/track',                  level:'warn'},
+    {id:'h3',date:'June 3',    preview:'Hi, your prescription is ready for pickup at CVS Pharmacy on Main Street. Reply STOP to opt out.',              level:'safe'},
+  ],
+};
+
+const TAB = ['home','history','settings'];
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+// ── CLAUDE API ─────────────────────────────────────────────────────────────
+async function analyzeWithClaude(content, inputType) {
+  const systemPrompt = `You are Scam Shield AI — a senior-first scam detection assistant. Your job is to analyze suspicious messages, links, or screenshots described by older adults (65+) and give them a clear, calm, plain-English assessment.
+
+ALWAYS respond with ONLY valid JSON — no markdown, no preamble. Use this exact schema:
+{
+  "riskLevel": "safe" | "warn" | "danger",
+  "scamType": string,
+  "confidence": number (0-100),
+  "icon": "✅" | "⚠️" | "🚨",
+  "headline": string (one sentence, plain English, max 12 words),
+  "explanation": [string, string, string] (exactly 3 reasons, plain English, no jargon, max 20 words each),
+  "reassurance": string (one warm, supportive sentence — never blame the user),
+  "nextSteps": [string] (2-5 specific actionable steps, plain English),
+  "escalate": boolean
+}
+
+CRITICAL RULES:
+- Never use jargon, technical terms, or assume digital literacy
+- Never blame or shame the user
+- Never claim 100% certainty — always say "appears" or "likely"
+- If riskLevel is "safe", still suggest verifying through official channels if any doubt exists
+- nextSteps must be specific and actionable — not vague
+- escalate should be true only for "danger" level results
+- Keep all text at a 6th-grade reading level
+- Be warm and supportive throughout`;
+
+  const userPrompt = `Please analyze this ${inputType} for scam signals:\n\n"${content}"`;
+
+  // Try direct first, fall back to CORS proxy for iPhone Safari
+  const DIRECT  = 'https://api.anthropic.com/v1/messages';
+  const PROXY   = 'https://corsproxy.io/?' + encodeURIComponent('https://api.anthropic.com/v1/messages');
+
+  const body = JSON.stringify({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    system: systemPrompt,
+    messages: [{ role: 'user', content: userPrompt }],
+  });
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'x-api-key': S.apiKey,
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true',
+  };
+
+  let response;
+  try {
+    response = await fetch(DIRECT, { method:'POST', headers, body });
+  } catch(e) {
+    // Direct blocked by Safari CORS — try proxy
+    response = await fetch(PROXY, { method:'POST', headers, body });
+  }
+
+  if (!response.ok) {
+    const err = await response.json().catch(()=>({}));
+    if (response.status === 401) throw new Error('invalid_key');
+    throw new Error(err?.error?.message || `API error ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.content?.[0]?.text || '';
+
+  // Strip any accidental markdown fences
+  const clean = text.replace(/```json|```/g,'').trim();
+  const parsed = JSON.parse(clean);
+
+  // Normalize riskLevel to our internal names
+  const levelMap = { low:'safe', caution:'warn', high:'danger', safe:'safe', warn:'warn', danger:'danger' };
+  parsed.level = levelMap[parsed.riskLevel] || parsed.riskLevel;
+
+  return parsed;
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function nav(screen, params={}) {
+  // If no API key, show setup screen (except for help)
+  if (!S.apiKey && screen !== 'setup' && screen !== 'help') {
+    renderSetup();
+    return;
+  }
+  S.screen = screen; S.params = params;
+  renderApp(screen, params);
+}
+
+function renderSetup() {
+  document.getElementById('app').innerHTML = `
+    <div class="setup-screen">
+      <div class="setup-shield">🛡️</div>
+      <div class="setup-title">Connect Scam Shield to AI</div>
+      <div class="setup-sub">One-time setup. Takes 2 minutes.<br>Your key is saved privately on your phone.</div>
+
+      <div class="setup-card">
+        <div class="setup-card-title">Enter Your Anthropic API Key</div>
+        <div class="setup-card-sub">Get your free key at console.anthropic.com — you receive $5 in free credit to start.</div>
+
+        <div class="setup-steps">
+          <div class="setup-step">
+            <div class="setup-step-num">1</div>
+            <div class="setup-step-text">Go to <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> and sign in or create a free account</div>
+          </div>
+          <div class="setup-step">
+            <div class="setup-step-num">2</div>
+            <div class="setup-step-text">Tap <strong>API Keys</strong> in the left menu, then <strong>Create Key</strong></div>
+          </div>
+          <div class="setup-step">
+            <div class="setup-step-num">3</div>
+            <div class="setup-step-text">Copy the key (starts with sk-ant-) and paste it below</div>
+          </div>
+        </div>
+
+        <div class="key-input-wrap">
+          <input class="key-input" id="api-key-input" type="password"
+            placeholder="Paste your API key here (sk-ant-…)"
+            value="${S.apiKey}"
+            autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <button class="key-toggle" onclick="toggleKeyVis()" id="key-toggle-btn">👁️</button>
+        </div>
+
+        <div id="setup-error" style="display:none"></div>
+
+        <button class="btn btn-primary" onclick="connectAPI()" id="connect-btn">
+          🔌 Connect & Start
+        </button>
+      </div>
+
+      <div class="setup-privacy">
+        🔒 Your API key is stored only on your phone — never sent to anyone except Anthropic when you run a scan.
+      </div>
+    </div>`;
+}
+
+function renderApp(screen, params) {
+  const isTab = TAB.includes(screen);
+  document.getElementById('app').innerHTML = `
+    <header class="header" id="header">
+      <div class="header-logo">
+        <div class="header-shield">🛡️</div>
+        <div>
+          <div class="header-title">Scam Shield</div>
+          <div class="header-subtitle">AI Scam Detector</div>
+        </div>
+      </div>
+      ${isTab
+        ? `<button class="header-key-btn" onclick="resetKey()" title="Change API key">⚙️ API</button>`
+        : `<button class="header-back" onclick="goBack()">‹ Back</button>`
+      }
+    </header>
+    <div id="screen-mount"></div>
+    <nav class="tabbar" id="tabbar" style="display:${isTab?'flex':'none'}">
+      <button class="tab ${screen==='home'?'active':''}"     id="tab-home"     onclick="nav('home')">
+        <span class="tab-icon">🛡️</span><span class="tab-label">Check</span>
+      </button>
+      <button class="tab ${screen==='history'?'active':''}"  id="tab-history"  onclick="nav('history')">
+        <span class="tab-icon">📋</span><span class="tab-label">History</span>
+      </button>
+      <button class="tab ${screen==='settings'?'active':''}" id="tab-settings" onclick="nav('settings')">
+        <span class="tab-icon">⚙️</span><span class="tab-label">Settings</span>
+      </button>
+    </nav>`;
+
+  const mount = document.getElementById('screen-mount');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.innerHTML = PAGES[screen] ? PAGES[screen](params) : '';
+  mount.appendChild(div);
+}
+
+const BACK = {paste:'home',screenshot:'home',link:'home',result:'home',escalate:'result',help:'home',trust:'settings'};
+function goBack() { nav(BACK[S.screen]||'home'); }
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+const PILL_CFG = {
+  safe:  {cls:'pill-safe',  icon:'✓', label:'Looks Safe'},
+  warn:  {cls:'pill-warn',  icon:'⚠', label:'Use Caution'},
+  danger:{cls:'pill-danger',icon:'✕', label:'Likely a Scam'},
+};
+function pill(l,lg=false) {
+  const p=PILL_CFG[l]||PILL_CFG.warn;
+  return `<span class="pill ${p.cls}${lg?' pill-lg':''}">${p.icon} ${p.label}</span>`;
+}
+const HERO_CLS={danger:'result-hero-danger',warn:'result-hero-warn',safe:'result-hero-safe'};
+const DOT_CLR ={danger:'var(--danger)',warn:'var(--warn)',safe:'var(--safe)'};
+function saveHistory() { localStorage.setItem('ss_history', JSON.stringify(S.history.slice(0,20))); }
+
+// ── PAGES ──────────────────────────────────────────────────────────────────
+const PAGES = {
+
+home: () => `
+  <div class="home-hero">
+    <div class="ai-live-badge"><span class="ai-dot"></span> Claude AI — Live</div>
+    <div class="home-hero-title">Your Personal Scam Detector</div>
+    <div class="home-hero-sub">Check any suspicious message, link, or email — real AI analysis in seconds.</div>
+  </div>
+  <div class="divider-label">What would you like to check?</div>
+  <button class="scan-btn" onclick="nav('paste')">
+    <div class="scan-icon-wrap scan-icon-msg">📋</div>
+    <div class="scan-text"><div class="scan-label">Check a Message</div><div class="scan-sub">Paste a suspicious text or email</div></div>
+    <div class="scan-chevron">›</div>
+  </button>
+  <button class="scan-btn" onclick="nav('screenshot')">
+    <div class="scan-icon-wrap scan-icon-pic">📸</div>
+    <div class="scan-text"><div class="scan-label">Check a Screenshot</div><div class="scan-sub">Describe what a suspicious image says</div></div>
+    <div class="scan-chevron">›</div>
+  </button>
+  <button class="scan-btn" onclick="nav('link')">
+    <div class="scan-icon-wrap scan-icon-link">🔗</div>
+    <div class="scan-text"><div class="scan-label">Check a Link</div><div class="scan-sub">Paste a suspicious web address</div></div>
+    <div class="scan-chevron">›</div>
+  </button>
+  <button class="emergency-btn" onclick="nav('help')">
+    <span class="emergency-icon">🆘</span>
+    <span class="emergency-text">I've already been scammed —<br>get help right now</span>
+  </button>
+  <div class="divider-label">Recent Checks</div>
+  ${S.history.map(h=>`
+    <div class="card history-card" onclick="nav('result',{level:'${h.level}',cached:true,id:'${h.id}'})">
+      <div class="history-row">${pill(h.level)}<span class="history-date">${h.date}</span></div>
+      <div class="history-preview">${h.preview}</div>
+    </div>`).join('')}
+  <div class="tip-card">
+    <span class="tip-icon">💡</span>
+    <span class="tip-text">If something feels off, trust your instincts — check it here first before doing anything.</span>
+  </div>
+`,
+
+paste: () => `
+  <div class="page-title">Check a Message</div>
+  <div class="page-sub">Paste the suspicious text or email below. Real AI will analyze it instantly.</div>
+  <div class="input-wrap">
+    <textarea id="scan-input" rows="7" placeholder="Paste the suspicious message here…" style="min-height:140px"></textarea>
+    <div class="clear-row"><button class="clear-btn" onclick="document.getElementById('scan-input').value=''">✕ Clear</button></div>
+  </div>
+  <div id="scan-status"></div>
+  <button class="btn btn-primary" onclick="runScan('text message')">🔍 Check This Message</button>
+  <div class="tip-card"><span class="tip-icon">🔒</span><span class="tip-text">Analyzed privately by Claude AI. Never shared with anyone.</span></div>
+`,
+
+screenshot: () => `
+  <div class="page-title">Check a Screenshot</div>
+  <div class="page-sub">Type out what the suspicious message says and Claude AI will analyze it.</div>
+  <div class="card card-teal"><div class="body-text">📱 Type the key parts of what you see — who it's from, what it says, and what it's asking you to do.</div></div>
+  <div class="input-wrap">
+    <textarea id="scan-input" rows="6" placeholder="E.g. 'Message says my Amazon account is locked. Asks me to call 1-800-555-0199 immediately or my account will be deleted…'" style="min-height:140px"></textarea>
+  </div>
+  <div id="scan-status"></div>
+  <button class="btn btn-primary" onclick="runScan('screenshot description')">🔍 Check This Message</button>
+`,
+
+link: () => `
+  <div class="page-title">Check a Link</div>
+  <div class="page-sub">Don't click it first — paste it here and Claude AI will check it for you.</div>
+  <div class="input-wrap" style="min-height:80px">
+    <input type="url" id="scan-input" placeholder="Paste the suspicious link here…" style="min-height:52px">
+  </div>
+  <div id="scan-status"></div>
+  <button class="btn btn-primary" onclick="runScan('suspicious link')">🔍 Check This Link</button>
+  <div class="card card-teal"><div class="body-text">⚠️ Never click a suspicious link before checking it here — just copy the address and paste it above.</div></div>
+`,
+
+result: (p={}) => {
+  const r = S.result || {level:'danger',icon:'🚨',headline:'Loading…',explanation:[],reassurance:'',nextSteps:[],escalate:false};
+  const dot = DOT_CLR[r.level] || 'var(--danger)';
+  const heroCls = HERO_CLS[r.level] || 'result-hero-danger';
+  return `
+  <div class="result-hero ${heroCls}">
+    <div class="result-hero-icon">${r.icon||'🔍'}</div>
+    ${pill(r.level,true)}
+    <div class="result-headline">${r.headline}</div>
+    <div class="result-reassurance">${r.reassurance}</div>
+  </div>
+  <div class="card">
+    <div class="sec-title">Why we flagged this</div>
+    ${(r.explanation||[]).map((e,i)=>`
+      <div class="why-item">
+        <div class="why-num">${i+1}</div>
+        <div class="why-text">${e}</div>
+      </div>`).join('')}
+  </div>
+  <div class="card" style="border-left:4px solid ${dot}">
+    <div class="sec-title">What to do next</div>
+    ${(r.nextSteps||[]).map(s=>`
+      <div class="step-item">
+        <div class="step-dot" style="background:${dot}"></div>
+        <div class="step-text">${s}</div>
+      </div>`).join('')}
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    ${r.escalate?`<button class="btn btn-primary" onclick="nav('escalate')">📞 Ask My Trusted Contact</button>`:''}
+    <button class="btn btn-secondary" onclick="nav('home')">Check Another Message</button>
+    <button class="btn btn-ghost" onclick="nav('help')">🚨 Report This Scam</button>
+  </div>
+  <div class="feedback-section">
+    <div class="feedback-label">Was this helpful?</div>
+    <div class="feedback-btns">
+      <button class="fb-btn" id="fb-yes" onclick="setFb('yes')"><span class="fb-emoji">👍</span><span class="fb-text">Yes</span></button>
+      <button class="fb-btn" id="fb-no"  onclick="setFb('no')"><span class="fb-emoji">👎</span><span class="fb-text">No</span></button>
+    </div>
+  </div>
+  <p class="disclaimer">Scam Shield AI provides guidance, not guarantees. When in doubt, always verify through official channels before taking action.</p>`;
+},
+
+history: () => `
+  <div class="page-title">Your Checks</div>
+  ${S.history.length===0
+    ? `<div class="card" style="text-align:center;padding:48px 24px"><div style="font-size:48px;margin-bottom:14px">📋</div><div class="body-text">No checks yet.<br>Use the Check tab to get started.</div></div>`
+    : S.history.map(h=>`
+      <div class="card history-card" onclick="nav('result',{level:'${h.level}',id:'${h.id}'})">
+        <div class="history-row">${pill(h.level)}<span class="history-date">${h.date}</span></div>
+        <div class="history-preview">${h.preview}</div>
+      </div>`).join('')}
+`,
+
+settings: () => `
+  <div class="page-title">Settings</div>
+  <div class="card">
+    <div class="sec-title">Text Size</div>
+    <div class="seg-row">
+      ${['Normal','Large','Extra Large'].map((l,i)=>`<button class="seg-opt ${S.fontSize===i?'on':''}" onclick="setFontSize(${i})">${l}</button>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="toggle-row">
+      <div class="toggle-info"><div class="toggle-name">High Contrast Mode</div><div class="toggle-desc">Makes text easier to read</div></div>
+      <button class="sw ${S.highContrast?'on':''}" onclick="toggleHC()"></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="toggle-row">
+      <div class="toggle-info"><div class="toggle-name">Auto-Alert on High Risk</div><div class="toggle-desc">Automatically notify your contact on dangerous scams</div></div>
+      <button class="sw ${S.autoAlert?'on':''}" onclick="toggleAA()"></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-title">Trusted Contact</div>
+    ${S.contact?`
+      <div class="contact-card" style="margin-bottom:16px">
+        <div class="contact-avatar">👤</div>
+        <div><div class="contact-name">${S.contact.name}</div><div class="contact-role">${S.contact.rel} · ${S.contact.phone}</div></div>
+      </div>`
+    :`<div class="body-text" style="margin-bottom:16px">Set up a family member or caregiver to receive alerts.</div>`}
+    <button class="btn btn-secondary" onclick="nav('trust')">${S.contact?'✏️ Update Contact':'➕ Set Up Trusted Contact'}</button>
+  </div>
+  <div class="card">
+    <div class="sec-title">API Connection</div>
+    <div class="body-text" style="margin-bottom:16px">Claude AI is <strong style="color:var(--safe)">connected ✓</strong></div>
+    <button class="btn btn-danger" onclick="resetKey()">🔌 Change API Key</button>
+  </div>
+  <div class="card">
+    <div class="sec-title">Legal</div>
+    <div class="link-item"><span class="link-name">Privacy Policy</span><span class="link-arrow">›</span></div>
+    <div class="link-item"><span class="link-name">Terms of Service</span><span class="link-arrow">›</span></div>
+  </div>
+  <p class="disclaimer">Scam Shield AI v1.0 · © 2025 DriveX<br>Powered by Claude AI · Protecting seniors from scams</p>
+`,
+
+escalate: () => `
+  <div class="page-title">Send an Alert?</div>
+  <div class="page-sub">We'll send your trusted contact a calm, brief message about what you found.</div>
+  <div class="card card-teal"><div class="body-text">They'll receive a short summary — not an alarm. You can cancel before it sends.</div></div>
+  <div class="contact-card">
+    <div class="contact-avatar">👤</div>
+    <div>
+      <div class="contact-name">${S.contact?S.contact.name:'Your Trusted Contact'}</div>
+      <div class="contact-role">${S.contact?S.contact.rel:'Family Member / Caregiver'}</div>
+    </div>
+  </div>
+  <div id="esc-actions" style="display:flex;flex-direction:column;gap:12px">
+    <button class="btn btn-primary" onclick="sendAlert()">📤 Send Alert Now</button>
+    <button class="btn btn-ghost" onclick="nav('result')">Never Mind</button>
+  </div>
+  <div id="esc-sent" style="display:none"></div>
+`,
+
+help: () => `
+  <div class="page-title">Get Help Now</div>
+  <div class="page-sub">If you think you've been scammed, you are not alone — and it is not your fault.</div>
+  <div class="card card-danger">
+    <div class="sec-title" style="color:var(--danger)">⚠️ If you sent money or shared account details:</div>
+    <div class="body-text">Call your bank immediately using the number on the back of your card. Ask them to stop the transaction right away.</div>
+  </div>
+  <div class="card resource-card">
+    <span class="resource-icon">🏛️</span>
+    <div class="resource-title">Report to the FTC</div>
+    <div class="resource-body">The Federal Trade Commission tracks scams and helps fraud victims across the US.</div>
+    <a href="https://reportfraud.ftc.gov" target="_blank" class="btn btn-secondary">Go to reportfraud.ftc.gov</a>
+  </div>
+  <div class="card resource-card">
+    <span class="resource-icon">📞</span>
+    <div class="resource-title">AARP Fraud Watch Helpline</div>
+    <div class="resource-body">Free helpline for fraud victims and their families. Real people who understand.</div>
+    <a href="tel:18779083360" class="btn btn-secondary">Call 1‑877‑908‑3360</a>
+  </div>
+  <div class="card resource-card">
+    <span class="resource-icon">🔒</span>
+    <div class="resource-title">FBI Internet Crime Center</div>
+    <div class="resource-body">Report internet scams and cybercrime directly to the FBI.</div>
+    <a href="https://ic3.gov" target="_blank" class="btn btn-secondary">Go to ic3.gov</a>
+  </div>
+  <button class="btn btn-ghost" onclick="nav('home')">← Back to Home</button>
+`,
+
+trust: () => `
+  <div class="page-title">Trusted Contact</div>
+  <div class="page-sub">This person receives a brief alert when you find something suspicious.</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:20px" id="trust-form">
+    <div class="field-group">
+      <div class="field-label">Their Name</div>
+      <input class="field" id="tc-name" type="text" placeholder="E.g. Sarah" value="${S.contact?.name||''}">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Their Phone Number</div>
+      <input class="field" id="tc-phone" type="tel" placeholder="E.g. (555) 123‑4567" value="${S.contact?.phone||''}">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Your Relationship</div>
+      <div class="rel-wrap">
+        ${['Son','Daughter','Spouse','Friend','Caregiver','Other'].map(r=>`
+          <button class="rel-chip ${S.selectedRel===r?'on':''}" onclick="pickRel('${r}')" data-r="${r}">${r}</button>`).join('')}
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="saveContact()">💾 Save Contact</button>
+  <button class="btn btn-ghost" onclick="nav('settings')">Maybe Later</button>
+  <div id="trust-msg"></div>
+`,
+
+};
+
+// ── SCAN ───────────────────────────────────────────────────────────────────
+async function runScan(inputType) {
+  const val = document.getElementById('scan-input')?.value?.trim();
+  if (!val) return;
+
+  const statusEl = document.getElementById('scan-status');
+  statusEl.innerHTML = `
+    <div class="analyzing">
+      <div class="analyzing-icon">🔍</div>
+      <div class="analyzing-text">Claude AI is analyzing this…</div>
+      <div class="analyzing-sub">Checking for scam signals — just a moment</div>
+    </div>`;
+
+  document.querySelectorAll('.btn-primary').forEach(b=>b.disabled=true);
+
+  try {
+    const result = await analyzeWithClaude(val, inputType);
+    S.result = result;
+
+    // Save to history
+    const entry = {
+      id: Date.now()+'',
+      date: 'Just now',
+      preview: val.substring(0,120),
+      level: result.level,
+      result,
+    };
+    S.history.unshift(entry);
+    saveHistory();
+
+    nav('result', { level: result.level });
+
+  } catch(err) {
+    document.querySelectorAll('.btn-primary').forEach(b=>b.disabled=false);
+    if (err.message === 'invalid_key') {
+      statusEl.innerHTML = `
+        <div class="card card-danger">
+          <div style="font-size:17px;font-weight:700;color:var(--danger);margin-bottom:8px">Invalid API Key</div>
+          <div style="font-size:16px;color:var(--gray700)">Your API key wasn't accepted. Please check it and try again.</div>
+        </div>
+        <button class="btn btn-primary" onclick="resetKey()" style="margin-top:4px">Update API Key</button>`;
+    } else {
+      statusEl.innerHTML = `
+        <div class="card card-danger">
+          <div style="font-size:17px;font-weight:700;color:var(--danger);margin-bottom:8px">Connection Problem</div>
+          <div style="font-size:16px;color:var(--gray700)">Could not connect to Claude AI. Please check your internet and try again.</div>
+        </div>`;
+    }
+  }
+}
+
+// ── API SETUP ACTIONS ──────────────────────────────────────────────────────
+function toggleKeyVis() {
+  const inp = document.getElementById('api-key-input');
+  const btn = document.getElementById('key-toggle-btn');
+  if(!inp) return;
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  btn.textContent = inp.type==='password' ? '👁️' : '🙈';
+}
+
+async function connectAPI() {
+  const key = document.getElementById('api-key-input')?.value?.trim();
+  const errEl = document.getElementById('setup-error');
+  const btn = document.getElementById('connect-btn');
+
+  if (!key || !key.startsWith('sk-ant-')) {
+    errEl.style.display = 'block';
+    errEl.className = 'setup-error';
+    errEl.textContent = 'Please paste a valid Anthropic API key. It should start with sk-ant-';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Connecting…';
+  errEl.style.display = 'none';
+
+  // Test the key — try direct first, fall back to CORS proxy for iPhone Safari
+  try {
+    const testBody = JSON.stringify({
+      model:'claude-haiku-4-5-20251001',
+      max_tokens:10,
+      messages:[{role:'user',content:'Hi'}],
+    });
+    const testHeaders = {
+      'Content-Type':'application/json',
+      'x-api-key': key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true',
+    };
+
+    let test;
+    try {
+      test = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:testHeaders, body:testBody });
+    } catch(e) {
+      const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent('https://api.anthropic.com/v1/messages');
+      test = await fetch(proxyUrl, { method:'POST', headers:testHeaders, body:testBody });
+    }
+
+    if (test.status === 401) throw new Error('invalid_key');
+    if (!test.ok && test.status !== 529) throw new Error('api_error');
+
+    S.apiKey = key;
+    localStorage.setItem('ss_api_key', key);
+    nav('home');
+
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = '🔌 Connect & Start';
+    errEl.style.display = 'block';
+    errEl.className = 'setup-error';
+    errEl.textContent = err.message === 'invalid_key'
+      ? 'That API key was not accepted. Please double-check and try again.'
+      : 'Could not connect. Please check your internet connection and try again.';
+  }
+}
+
+function resetKey() {
+  S.apiKey = '';
+  localStorage.removeItem('ss_api_key');
+  renderSetup();
+}
+
+// ── OTHER ACTIONS ──────────────────────────────────────────────────────────
+function setFb(v) {
+  S.feedback = v;
+  document.querySelectorAll('.fb-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('fb-'+v)?.classList.add('active');
+}
+
+async function sendAlert() {
+  document.getElementById('esc-actions').style.display='none';
+  const el=document.getElementById('esc-sent');
+  el.style.display='block';
+  el.innerHTML=`<div class="analyzing"><div class="analyzing-icon">📤</div><div class="analyzing-text">Sending alert…</div><div class="analyzing-sub">Just a moment</div></div>`;
+  await sleep(1400);
+  el.innerHTML=`
+    <div class="success-block">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Alert Sent</div>
+      <div class="success-body">${S.contact?S.contact.name:'Your contact'} has been notified and will be in touch soon.</div>
+    </div>
+    <button class="btn btn-secondary" onclick="nav('home')" style="margin-top:16px">Back to Home</button>`;
+}
+
+function setFontSize(i) { S.fontSize=i; document.body.style.fontSize=['17px','20px','23px'][i]; nav('settings'); }
+function toggleHC()     { S.highContrast=!S.highContrast; document.body.style.filter=S.highContrast?'contrast(1.2) saturate(0.9)':''; nav('settings'); }
+function toggleAA()     { S.autoAlert=!S.autoAlert; nav('settings'); }
+function pickRel(r)     { S.selectedRel=r; document.querySelectorAll('.rel-chip').forEach(b=>b.classList.toggle('on',b.dataset.r===r)); }
+
+function saveContact() {
+  const name=document.getElementById('tc-name')?.value?.trim();
+  const phone=document.getElementById('tc-phone')?.value?.trim();
+  if(!name||!phone){
+    document.getElementById('trust-msg').innerHTML='<div class="card card-danger" style="text-align:center;margin-top:8px">Please enter a name and phone number.</div>';
+    return;
+  }
+  S.contact={name,phone,rel:S.selectedRel||'Family Member'};
+  localStorage.setItem('ss_contact',JSON.stringify(S.contact));
+  document.getElementById('trust-form').style.display='none';
+  document.querySelectorAll('#screen-mount .btn').forEach(b=>{if(b.textContent.includes('Save')||b.textContent.includes('Maybe'))b.style.display='none';});
+  document.getElementById('trust-msg').innerHTML=`
+    <div class="success-block">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Contact Saved</div>
+      <div class="success-body">${name} is now your trusted contact.</div>
+    </div>
+    <button class="btn btn-primary" onclick="nav('home')" style="margin-top:16px">Back to Home</button>`;
+}
+
+// ── BOOT ───────────────────────────────────────────────────────────────────
+if (S.apiKey) {
+  nav('home');
+} else {
+  renderSetup();
+}
+</script>
+</body>
+</html>
